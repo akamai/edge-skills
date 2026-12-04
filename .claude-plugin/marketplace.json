@@ -1,0 +1,14 @@
+{
+  "name": "edge-skills",
+  "description": "Akamai Edge Compute plugins for Claude Code",
+  "owner": {
+    "name": "Akamai Technologies"
+  },
+  "plugins": [
+    {
+      "name": "edge-skills",
+      "source": "./plugins/edge-skills",
+      "description": "Skills for choosing, building, testing, and deploying Akamai EdgeWorkers, EdgeKV, and Akamai Functions workloads."
+    }
+  ]
+}

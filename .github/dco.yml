@@ -1,0 +1,14 @@
+# .github/dco.yml
+require:
+  # Set to false to skip DCO checks for organization members (default: true)
+  members: true
+
+allowRemediationCommits:
+  # Allow authors to retroactively sign off commits via a remediation commit
+  individual: true
+  # Allow third parties (e.g., maintainers) to sign off on behalf of others
+  thirdParty: false
+
+# Set to true to hide the "Set DCO to pass" override button in PR checks
+hideOverrideAction: false
+

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "akamai-edge-skills-mcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "akamai-edge-skills-mcp@1.0.0"
+      ]
+    }
+  }
+}

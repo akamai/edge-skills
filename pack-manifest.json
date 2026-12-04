@@ -1,0 +1,24 @@
+{
+  "pack": "1.0.0",
+  "skills": {
+    "akamai-edge-routing": {
+      "hash": "50e44304a2c4163d3d678294dd0dbfe5afb88b3b4c10aa214821bc0d9a5402b6"
+    },
+    "akamai-edge-skills-manager": {
+      "hash": "91b12fb2e6d7ad7815b8f2f8b8c578155a9b491f8490cea79d96216df8ed1c07"
+    },
+    "akamai-edgekv": {
+      "hash": "c93fea08ee0191f7a17af496de0f9915d670d88331f02487f02ec19df48a0da2"
+    },
+    "akamai-edgeworkers": {
+      "hash": "d7e4ef26aa20261765724bc75a4237773fd5caac4f55b60545d85dce06644486"
+    },
+    "akamai-functions": {
+      "hash": "7023815848e058420f4f1d7883a5c42ac7b190e8a2866c6397854bb7100dd985"
+    }
+  },
+  "mcp": {
+    "package": "akamai-edge-skills-mcp",
+    "version": "1.0.0"
+  }
+}

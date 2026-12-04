@@ -1,0 +1,17 @@
+{
+  "name": "edge-skills",
+  "displayName": "Edge Compute",
+  "version": "1.0.0",
+  "description": "Skills for choosing, building, testing, and deploying Akamai EdgeWorkers, EdgeKV, and Akamai Functions workloads.",
+  "author": {
+    "name": "Akamai Technologies"
+  },
+  "keywords": [
+    "akamai",
+    "edgeworkers",
+    "edgekv",
+    "functions",
+    "spin",
+    "edge-compute"
+  ]
+}

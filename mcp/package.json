@@ -1,0 +1,58 @@
+{
+  "name": "akamai-edge-skills-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Edge Compute - EdgeWorkers and EdgeKV",
+  "license": "Apache-2.0",
+  "mcpName": "io.github.akamai/akamai-edge-skills-mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akamai/edge-skills.git",
+    "directory": "mcp"
+  },
+  "homepage": "https://github.com/akamai/edge-skills/tree/main/mcp#readme",
+  "bugs": {
+    "url": "https://github.com/akamai/edge-skills/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "akamai",
+    "edgeworkers",
+    "edgekv"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "bin": {
+    "akamai-edge-skills-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist/"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "oxlint src/",
+    "lint:fix": "oxlint --fix src/",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30",
+    "akamai-edgegrid": "^4.0",
+    "minimatch": "^10.2",
+    "pino": "^10.3",
+    "zod": "^4.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "oxlint": "^1.80",
+    "oxlint-tsgolint": "^7",
+    "tsx": "^4.23",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1"
+  }
+}

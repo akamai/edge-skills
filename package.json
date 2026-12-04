@@ -1,0 +1,23 @@
+{
+  "name": "edge-skills",
+  "version": "1.0.0",
+  "description": "Edge Compute agent pack skills and mcp update tool",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "edge-skills-manager": "./scripts/edge-skills-manager.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "npm run manifest:check && npm run plugin:check && node --test scripts/edge-skills-manager.test.mjs scripts/gen-manifest.test.mjs scripts/gen-plugin.test.mjs",
+    "manifest:generate": "node scripts/gen-manifest.mjs",
+    "manifest:check": "node scripts/gen-manifest.mjs --check",
+    "plugin:generate": "node scripts/gen-plugin.mjs",
+    "plugin:check": "node scripts/gen-plugin.mjs --check"
+  },
+  "files": [
+    "scripts/edge-skills-manager.mjs"
+  ]
+}
