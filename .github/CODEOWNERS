@@ -1,0 +1,12 @@
+# Default owners for the repository.
+* @kkamboj-aka @yanakad @bh-akamai @miliworking
+
+# Akamai Functions.
+/skills/akamai-functions/** @bh-akamai
+/plugins/edge-skills/skills/akamai-functions/** @bh-akamai
+
+# Akamai EdgeKV and EdgeWorkers.
+/skills/akamai-edgekv/** @kkamboj-aka @yanakad @miliworking
+/plugins/edge-skills/skills/akamai-edgekv/** @kkamboj-aka @yanakad @miliworking
+/skills/akamai-edgeworkers/** @kkamboj-aka @yanakad @miliworking
+/plugins/edge-skills/skills/akamai-edgeworkers/** @kkamboj-aka @yanakad @miliworking

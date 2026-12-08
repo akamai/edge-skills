@@ -1,0 +1,23 @@
+name: PR Issue Link
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  check-issue-reference:
+    name: Require linked GitHub issue
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check pull request description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          issue_reference_pattern='(^|[^[:alnum:]_])#[0-9]+([^0-9]|$)'
+          issue_url_pattern='https?://github\.com/[^[:space:]]+/[^[:space:]]+/issues/[0-9]+'
+          if [[ ! "$PR_BODY" =~ $issue_reference_pattern && ! "$PR_BODY" =~ $issue_url_pattern ]]; then
+            echo "Pull request description must reference a GitHub issue (for example, Closes #123)."
+            exit 1
+          fi
