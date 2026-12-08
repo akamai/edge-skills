@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -12,6 +13,17 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      - name: Require linked GitHub issue
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          issue_reference_pattern='(^|[^[:alnum:]_])#[0-9]+([^0-9]|$)'
+          issue_url_pattern='https?://github\.com/[^[:space:]]+/[^[:space:]]+/issues/[0-9]+'
+          if [[ ! "$PR_BODY" =~ $issue_reference_pattern && ! "$PR_BODY" =~ $issue_url_pattern ]]; then
+            echo "Pull request description must reference a GitHub issue (for example, Closes #123)."
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
