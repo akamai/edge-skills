@@ -114,8 +114,10 @@ key_value_stores = ["default"]
 admin_token = "{{ admin_token }}"
 ```
 
-Deploy with the admin token supplied through a variables file. Locally, pass a test value with
-`--variable admin_token=<test-value>`.
+Deploy with the admin token supplied through a variables file. Locally, generate a random token
+into `.spin-local-secrets/admin_token` and pass
+`--variable admin_token=@.spin-local-secrets/admin_token`; HTTP tests read the same file (see
+`../project-layout.md`).
 
 ## Constraints & Resource Limits
 
