@@ -90,9 +90,12 @@ inside each component's directory; run the remaining steps once from the directo
 2. Unit tests (see the table below), when the user requested them or the project already has
    unit tests. Only the implementer runs this step; PREPARE and ROLLBACK skip it.
 3. Run `spin build`.
-4. Start the app in the background on a free local port, supplying every required variable:
-   `spin up --listen 127.0.0.1:<port> --variable <name>=<test-value>`. Wait until the port answers.
-5. Run the HTTP tests with `SPIN_BASE_URL=http://127.0.0.1:<port>`.
+4. Start the app in the background on a free local port, supplying every required variable as
+   described in [Local Test Variables](#local-test-variables):
+   `spin up --listen 127.0.0.1:<port> --variable <name>=<value>
+   --variable <secret>=@.spin-local-secrets/<secret>`. Wait until the port answers.
+5. Run the HTTP tests with `SPIN_BASE_URL=http://127.0.0.1:<port>` and
+   `SPIN_LOCAL_SECRETS_DIR=<absolute path to .spin-local-secrets>`.
 6. Stop `spin up`. On failure, read `.spin/logs/` for component stdout and stderr.
 7. Record each component `.wasm` path and size, and the total size of any `files` directories.
 
@@ -120,8 +123,26 @@ inside each component's directory; run the remaining steps once from the directo
 - The Rust `http-tests/` crate is not a dependency of the app and is not built by `spin build`.
 - Rust builds that use `patterns/build-time-data.md` declare the `wasi` crate as a
   `cfg(target_arch = "wasm32")` dependency so `cargo test --lib` builds on the host.
-- Keep the template `.gitignore`. Add `.venv/` for Python and `http-tests/target/` for Rust.
-  Keep lockfiles committed.
+- Keep the template `.gitignore`. Add `.spin-local-secrets/` for every project, `.venv/` for
+  Python, and `http-tests/target/` for Rust. Keep lockfiles committed.
+
+### Local Test Variables
+
+Secret values never appear on a command line, in source, or in test files. Keep them in
+`.spin-local-secrets/`, beside `spin.toml`, one file per variable named after it.
+
+- **Non-secret variables**, such as a feature switch or a public base URL: pass inline with
+  `--variable <name>=<value>`.
+- **Secrets the app only compares or forwards to a test double**, such as an admin token:
+  generate a random value into the file without printing it, for example
+  `mkdir -p .spin-local-secrets && openssl rand -hex 16 | tr -d '\n' >
+  .spin-local-secrets/admin_token`.
+- **Secrets that must be real**, such as a connection string for a user-supplied test database:
+  ask the user to create `.spin-local-secrets/<name>` themselves.
+- Pass each secret with `--variable <name>=@.spin-local-secrets/<name>`. HTTP tests that need a
+  secret, for example to send the admin token, read `$SPIN_LOCAL_SECRETS_DIR/<name>` at run time.
+- Never print, `cat`, or echo files in `.spin-local-secrets/`. Add `.spin-local-secrets/` to
+  `.gitignore` before writing the first file.
 
 ### Multi-Component Layout
 
@@ -182,8 +203,8 @@ Verification Workflow without the unit-test step and do not require the user's u
 
 - `Destination not allowed` or `HttpError::DestinationNotAllowed`: add the exact scheme, host, and
   port to the component's `allowed_outbound_hosts`.
-- `no provider resolved required variable`: supply the variable with `--variable` or
-  `SPIN_VARIABLE_<NAME>`.
+- `no provider resolved required variable`: supply the variable with `--variable`, using
+  `<name>=@.spin-local-secrets/<name>` for secrets.
 - `no variable for "<component>"."<name>"`: add the variable to `[component.<id>.variables]`.
 - Port 3000 in use: pass `--listen 127.0.0.1:<other-port>`.
 - JavaScript SDK calls fail outside the `fetch` handler: move them inside the handler.
