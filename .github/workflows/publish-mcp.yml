@@ -114,9 +114,9 @@ jobs:
         run: |
           "$RUNNER_TEMP/mcp-publisher" validate "$RUNNER_TEMP/server.json"
 
-      - name: Validate npm package (dry run)
+      - name: Check npm package contents (dry run)
         if: steps.version.outputs.publish == 'true' && steps.version.outputs.dry_run == 'true'
-        run: npm publish --dry-run
+        run: npm pack --dry-run
 
       - name: Publish to npm if needed
         if: steps.version.outputs.publish == 'true' && steps.version.outputs.dry_run != 'true'
