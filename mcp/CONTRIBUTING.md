@@ -41,6 +41,31 @@ npm run typecheck   # tsc --noEmit — type-check without emitting
 
 All of these must pass before opening a PR.
 
+## Publishing
+
+The [publish workflow](../.github/workflows/publish-mcp.yml) runs when the version in
+`mcp/package.json` changes on `main`. It tests and builds the server, publishes the version to
+npm if it does not already exist, then publishes metadata to the
+[MCP Registry](https://registry.modelcontextprotocol.io/). The workflow derives both versions in
+`server.json` from `package.json`; keep the server name and npm identifier in sync with
+`package.json`. The MCP Registry hosts metadata, not the npm package itself.
+
+The workflow uses GitHub OIDC for both registries; it needs no npm token or MCP Registry secret.
+
+For releases, update the version in `mcp/package.json` and merge to `main`. npm and
+MCP Registry versions are immutable: use a new version for changes. If a run fails after npm
+publishes, rerun it or manually dispatch the workflow on `main`; existing npm versions are
+skipped, and an identical active MCP Registry version is accepted. An existing npm version is
+not compared to the current source, so verify it is the intended release before retrying. The
+workflow uses `npm install` because this project does not commit a lockfile.
+
+GitHub OIDC authenticates as the repository owner, allowing this repository to publish under
+`io.github.akamai/` without an individual GitHub organization Owner login. Restrict changes to
+the default branch and Actions permissions appropriately: registry OIDC permissions can cover
+the organization namespace, not just this server. See the MCP Registry
+[authentication](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/authentication.mdx)
+and [OIDC permissions discussion](https://github.com/modelcontextprotocol/registry/issues/1920).
+
 ## TypeScript rules
 
 - **strict mode is on** — no escape hatches

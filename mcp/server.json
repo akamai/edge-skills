@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.akamai/akamai-edge-skills-mcp",
+  "description": "MCP server for Edge Compute - EdgeWorkers and EdgeKV",
+  "repository": {
+    "url": "https://github.com/akamai/edge-skills",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "akamai-edge-skills-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

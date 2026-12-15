@@ -1,0 +1,166 @@
+name: Publish MCP server
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - mcp/package.json
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Run checks without publishing to npm or the MCP Registry
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-mcp
+  queue: max
+
+jobs:
+  publish:
+    if: github.repository == 'akamai/edge-skills' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.28
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check package version
+        id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          version="$(jq -er '.version' package.json)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "dry_run=$DRY_RUN" >> "$GITHUB_OUTPUT"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+            previous="$(git show "${BEFORE}:mcp/package.json" | jq -er '.version')"
+            if [[ "$version" != "$previous" ]]; then
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              echo "MCP package version did not change."
+            fi
+          fi
+
+      - name: Set up Node.js
+        if: steps.version.outputs.publish == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Install dependencies
+        if: steps.version.outputs.publish == 'true'
+        run: npm install --no-package-lock
+
+      - name: Test and build
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          npm test
+          npm run build
+
+      - name: Prepare registry metadata
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          jq -e --slurpfile package package.json \
+            '.name == $package[0].mcpName and .packages[0].identifier == $package[0].name' \
+            server.json > /dev/null
+          jq --arg version "$VERSION" \
+            '.version = $version | .packages[0].version = $version' \
+            server.json > "$RUNNER_TEMP/server.json"
+
+      - name: Install cosign
+        if: steps.version.outputs.publish == 'true'
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify MCP publisher
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION"
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$RUNNER_TEMP/$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/$MCP_PUBLISHER_VERSION" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$RUNNER_TEMP/$archive"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" mcp-publisher
+
+      - name: Validate MCP Registry metadata
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" validate "$RUNNER_TEMP/server.json"
+
+      - name: Validate npm package (dry run)
+        if: steps.version.outputs.publish == 'true' && steps.version.outputs.dry_run == 'true'
+        run: npm publish --dry-run
+
+      - name: Publish to npm if needed
+        if: steps.version.outputs.publish == 'true' && steps.version.outputs.dry_run != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          url="https://registry.npmjs.org/akamai-edge-skills-mcp/$VERSION"
+          status="$(curl --silent --show-error --output "$RUNNER_TEMP/npm-package.json" --write-out '%{http_code}' "$url")"
+          case "$status" in
+            200)
+              jq -e --arg version "$VERSION" --slurpfile package package.json \
+                '.name == $package[0].name and .version == $version and .mcpName == $package[0].mcpName' \
+                "$RUNNER_TEMP/npm-package.json" > /dev/null
+              echo "npm version $VERSION already exists; skipping npm publish."
+              ;;
+            404) npm publish ;;
+            *) echo "npm lookup failed with HTTP $status" >&2; exit 1 ;;
+          esac
+
+      - name: Wait for npm package
+        if: steps.version.outputs.publish == 'true' && steps.version.outputs.dry_run != 'true'
+        timeout-minutes: 10
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          url="https://registry.npmjs.org/akamai-edge-skills-mcp/$VERSION"
+          while true; do
+            status="$(curl --silent --show-error --max-time 10 --output "$RUNNER_TEMP/npm-package.json" --write-out '%{http_code}' "$url")"
+            if [[ "$status" == "200" ]]; then
+              jq -e --arg version "$VERSION" --slurpfile package package.json \
+                '.name == $package[0].name and .version == $version and .mcpName == $package[0].mcpName' \
+                "$RUNNER_TEMP/npm-package.json" > /dev/null
+              break
+            elif [[ "$status" != "404" ]]; then
+              echo "npm lookup failed with HTTP $status" >&2
+              exit 1
+            fi
+            sleep 15
+          done
+
+      - name: Publish to MCP Registry
+        if: steps.version.outputs.publish == 'true' && steps.version.outputs.dry_run != 'true'
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish "$RUNNER_TEMP/server.json" --skip-existing
