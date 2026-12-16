@@ -179,7 +179,7 @@ jobs:
         if: steps.version.outputs.publish == 'true' && steps.version.outputs.dry_run != 'true'
         run: |
           "$RUNNER_TEMP/mcp-publisher" login github-oidc
-          "$RUNNER_TEMP/mcp-publisher" publish "$RUNNER_TEMP/server.json" --skip-existing
+          "$RUNNER_TEMP/mcp-publisher" publish --skip-existing "$RUNNER_TEMP/server.json"
 
       - name: Tag released commit
         if: steps.version.outputs.publish == 'true' && steps.version.outputs.dry_run != 'true'
