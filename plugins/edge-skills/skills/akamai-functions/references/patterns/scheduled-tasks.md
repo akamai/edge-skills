@@ -57,8 +57,11 @@ After the app is deployed and the user approves (see `../management.md`):
 spin aka cron create --account-name <account> --app-name <app> \
   --schedule "*/15 * * * *" --path-and-query "/jobs/sync" --name sync-every-15m
 spin aka cron list --account-name <account> --app-name <app>
-spin aka cron delete --account-name <account> --app-name <app> sync-every-15m
 ```
+
+To remove a job, give the user
+`spin aka cron delete --account-name <account> --app-name <app> sync-every-15m` to run in their
+own terminal.
 
 - Schedules use standard crontab syntax in UTC, including steps (`*/12`), lists, and ranges.
 - Each schedule and path pair must be unique within an app.

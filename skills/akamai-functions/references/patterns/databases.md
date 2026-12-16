@@ -101,7 +101,10 @@ pg_connection_string = "{{ pg_connection_string }}"
 
 - Schemes and ports: `postgres://host:5432`, `mysql://host:3306`, `redis://host:6379`. Include the
   port explicitly.
-- Locally: `SPIN_VARIABLE_PG_CONNECTION_STRING=... spin up`, or `--variable` with a test database.
+- Locally: the user writes a test database connection string to
+  `.spin-local-secrets/pg_connection_string`; pass
+  `--variable pg_connection_string=@.spin-local-secrets/pg_connection_string` (see
+  `../project-layout.md`).
 - Deploy: supply the connection string through a variables file.
 - The user provisions the database, schema, network access, and credentials.
 

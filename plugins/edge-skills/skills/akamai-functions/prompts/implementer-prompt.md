@@ -31,7 +31,8 @@ Acceptance criteria:
 [ACCEPTANCE_CRITERIA]
 Pattern reference: [PATTERN_REFERENCE]
 Safe failure behavior: [FAILURE_BEHAVIOR]
-Local variable values for testing (non-secret test values only, or names the user will supply):
+Local variables for testing (non-secret names and values; secret names only, each marked as
+generated or user-supplied in `.spin-local-secrets/`):
 [LOCAL_VARIABLES]
 Known constraints or integration details:
 [CONSTRAINTS]
@@ -75,7 +76,11 @@ Platform reference: [PLATFORM_REFERENCE]
   SQLite, runtime configuration files, custom triggers, KV labels other than `"default"`, or
   `wasi:keyvalue/atomic`.
 - Never embed credentials, tokens, or connection strings in source, `spin.toml` defaults, tests,
-  or logs. Declare them as required variables.
+  or logs. Declare them as required variables. Supply local secret values only through
+  `.spin-local-secrets/` files as the contract specifies; never type a secret value in a command
+  or print one.
+- Do not log raw request bodies, headers, or query strings. Log identifiers and validated,
+  bounded fields only; deployed app logs are readable by every account member and by the agent.
 - Do not use `https://*:*` or other catch-all entries in `allowed_outbound_hosts`.
 - Do not read request headers that the platform reference lists as stripped. If the confirmed
   design depends on one, return `Status: Blocked` and name the header.
