@@ -14,7 +14,7 @@ on:
         type: boolean
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 concurrency:
@@ -56,6 +56,22 @@ jobs:
             else
               echo "publish=false" >> "$GITHUB_OUTPUT"
               echo "MCP package version did not change."
+            fi
+          fi
+
+      - name: Check release tag
+        if: steps.version.outputs.publish == 'true' && steps.version.outputs.dry_run != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="mcp-$VERSION"
+          git check-ref-format "refs/tags/$tag"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            tagged_commit="$(git rev-parse "refs/tags/$tag^{commit}")"
+            if [[ "$tagged_commit" != "$GITHUB_SHA" ]]; then
+              echo "Tag $tag already points to a different commit: $tagged_commit" >&2
+              exit 1
             fi
           fi
 
@@ -164,3 +180,16 @@ jobs:
         run: |
           "$RUNNER_TEMP/mcp-publisher" login github-oidc
           "$RUNNER_TEMP/mcp-publisher" publish "$RUNNER_TEMP/server.json" --skip-existing
+
+      - name: Tag released commit
+        if: steps.version.outputs.publish == 'true' && steps.version.outputs.dry_run != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="mcp-$VERSION"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "Tag $tag already points to $GITHUB_SHA."
+          else
+            git push origin "$GITHUB_SHA:refs/tags/$tag"
+          fi
